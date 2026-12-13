@@ -54,7 +54,7 @@
       return TIOTAL[t] + (e ? TALORD[e] : "");
     }
     var h = Math.floor(n / 100), r = n % 100;
-    return HUNDRA[h] + (r ? " " + talord(r) : "");
+    return HUNDRA[h] + (r ? talord(r) : "");
   }
 
   function heltal(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
@@ -128,7 +128,7 @@
   /* ---------------------------------------------------------------- *
    * 3. Kotten (egen SVG, fem uttryck – samma familj)                 *
    * ---------------------------------------------------------------- */
-  /* Years 7–9: no Kotten figure (Skolappar's own Kotten sits in the corner) */
+  /* No Kotten figure of its own: Skolappar's Kotten sits in the corner */
   function kottenSvg() { return ''; }
 
   /* ---------------------------------------------------------------- *
@@ -166,7 +166,8 @@
   var W = 1000, H = 620;
 
   function bander(p) {
-    if (p.system === "maya") return [5, 1];
+    /* Maya: the dots sit above the bars, the bars lie one on top of the other */
+    if (p.system === "maya") return [1, 5];
     var b = [];
     if (p.tecken.indexOf(100) >= 0) b.push(100);
     b.push(10, 1);
@@ -198,7 +199,13 @@
         out.push('<rect x="' + (W / 2 - s * 0.5) + '" y="' + (y - s * 0.5) + '" width="' + s + '" height="' + s +
           '" rx="' + (s * 0.16) + '" fill="none" stroke="#e3ddd2" stroke-width="3" stroke-dasharray="10 9"/>');
       }
-      for (i = 0; i < n; i++) {
+      var staplar = p.system === "maya" && v === 5;
+      for (i = 0; i < n && staplar; i++) {
+        var yy = y + (i - (n - 1) / 2) * s * 0.34;
+        out.push('<g transform="translate(' + (W / 2 - s / 2) + ',' + (yy - s / 2) + ') scale(' + (s / 100) + ')">' +
+          glyf(v, p.system) + "</g>");
+      }
+      for (i = 0; i < n && !staplar; i++) {
         var cx = startX + i * steg;
         out.push('<g transform="translate(' + (cx - s / 2) + ',' + (y - s / 2) + ') scale(' + (s / 100) + ')">' +
           glyf(v, p.system) + "</g>");
@@ -245,7 +252,9 @@
     rita();
     uppdateraSumma();
     prickar();
-    sag(S.p.fraga + (S.p.system === "maya" ? " Använd prickar och staplar." : " Använd tecknen längst ned."));
+    /* the task in its own recorded line; how to build it only at a level's first task */
+    sag(S.p.fraga);
+    if (S.item === 0) sag(S.p.system === "maya" ? "Använd prickar och staplar." : "Använd tecknen längst ned.");
     if (S.p.system === "maya") {
       /* visa vad tecknen betyder en gång, med ord */
     }
@@ -298,7 +307,7 @@
     document.querySelector(".mal").classList.add("klar");
     document.getElementById("kotten").innerHTML = kottenSvg("firar");
     ljud(660, 0.1, "sine"); setTimeout(function () { ljud(880, 0.14, "sine"); }, 110);
-    sag("Rätt! " + S.p.ord);
+    sag("Rätt!");
     prickar();
     spar("level", S.niva);
     var sista = S.item >= RUNDA[S.niva];
@@ -330,7 +339,7 @@
       titel.textContent = "Nivå 2 klar";
       bild.innerHTML = kottenSvg("firar");
       text.innerHTML = "Ett hälben är tio och en repspiral" + g(100, "egypt") +
-        " är hundra. Nu skriver du 134 med bara sex tecken.";
+        " är hundra. Nu skriver du 123 med bara sex tecken.";
     } else {
       titel.textContent = "Alla nivåer klara";
       bild.innerHTML = kottenSvg("firar");

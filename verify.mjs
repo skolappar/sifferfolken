@@ -22,7 +22,7 @@ const E = ["noll", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta", "
 const T = ["", "tio", "tjugo", "trettio", "fyrtio", "femtio", "sextio", "sjuttio", "åttio", "nittio"];
 const H = ["", "etthundra", "tvåhundra", "trehundra", "fyrahundra"];
 const facit = (n) => n < 20 ? E[n] : n < 100 ? T[Math.floor(n / 10)] + (n % 10 ? E[n % 10] : "")
-  : H[Math.floor(n / 100)] + (n % 100 ? " " + facit(n % 100) : "");
+  : H[Math.floor(n / 100)] + (n % 100 ? facit(n % 100) : "");
 
 let seed = 20261125;
 Math.random = function () { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
@@ -105,9 +105,11 @@ let tvåsiffriga = 0, hundratal = 0;
 for (let k = 0; k < 5000; k++) { const t = G.uppgift(2).tal; if (t < 100) tvåsiffriga++; else hundratal++; }
 kolla(tvåsiffriga > 1000 && hundratal > 200, "nivå 2 blandar inte tvåsiffriga och hundratal", { tvåsiffriga, hundratal });
 
-// Kotten ska finnas med fem uttryck i app.js.
-for (const u of ["hejar", "firar", "tanker", "funderar", '"glad"']) {
-  kolla(src.includes(u), "Kotten-uttryck saknas: " + u);
+// Varje uppgift sägs med en inspelad replik ("Bygg …."), så ett barn som inte läser hör den.
+const rostSrc = readFileSync(new URL("./public/ljud/lines.js", import.meta.url), "utf8");
+for (let n = 2; n < 200; n++) {
+  if (n === 10) continue;
+  kolla(rostSrc.includes('"Bygg ' + G.talord(n) + '."'), "replik saknas: Bygg " + G.talord(n));
 }
 
 if (fel) { console.log("\n" + fel + " fel"); process.exit(1); }
